@@ -59,7 +59,7 @@ public class DeviceIdManagert {
     }
     private static final String PUBLIC_KEY_STR = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnTgPP1WFbfZD7eg+/eHtLFA6hAvk60mOq0dHnRJwOIxn6M/IRIYMVy6hJh+ggMuDj/4JvLZYHdwtwUPNhGoeypXAO7UCucUYp54OKwd3eQLyXRHS1CxYAlCcuEaFQZay+UZvF9nmSKbB7KcZDFEX6/SveaFzAdh6r3wiAzFQ3LIsWseD480c9oNV1CsZc1PPQfIXNM9pkS5XGzL+LLcIS1tfBJeGmpepuIVqcYBnTzJk10st9zPtkpEKRWQ/dwTtp9HZxvqW/aspJTUaE7tMHbruE2wPHzswmV9JY9D/ZZJCPjzobH6gv0EPR+2ISmrF0KjEevMOzoMYYnAzsyIL/QIDAQAB";
 
-    private static final String BASE_URL = "aide.eu.org/totals";
+    private static final String BASE_URL = "YOUR_EDGEONE_DOMAIN/totals";
     private static final String UPLOAD_URL = BASE_URL + "/device.php";
     private static final String STATS_URL = BASE_URL + "/stats_json.php";
     private static final String ONLINE_PEOPLE_URL = BASE_URL + "/tpsy.php";

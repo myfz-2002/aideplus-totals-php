@@ -30,7 +30,7 @@ public class DeviceStatsClient {
 
     // 示例 key，部署前请用 openssl rand -base64 32 重新生成，并同时改 PHP/Java
     private static final String APP_KEY_B64 = "REPLACE_WITH_32_BYTE_BASE64_KEY";
-    private static final String ENDPOINT = "https://aide.kxdz.help/totals";
+    private static final String ENDPOINT = "https://YOUR_EDGEONE_DOMAIN/totals";
 
     private static byte[] keyBytes() {
         return Base64.decode(APP_KEY_B64, Base64.DEFAULT);
