@@ -116,7 +116,7 @@ events
 meta
 ```
 
-最新版本会从 `https://aide.eu.org/` 页面里的 GitHub release 链接解析并缓存 300 秒。
+最新版本直接从 GitHub API `https://api.github.com/repos/AndroidIDE-CN/AIDE-Plus/releases/latest` 获取（备用 GitHub Releases Atom），缓存 300 秒；不请求 `aide.eu.org`。
 
 ## Android 集成
 

@@ -241,52 +241,21 @@ function stats_http_get($url) {
 }
 
 function stats_fetch_latest_version($config) {
-    $url = isset($config['latest_version_source']) ? trim($config['latest_version_source']) : '';
-    if ($url === '') return '';
-    $html = stats_http_get($url);
-    if ($html === '') return '';
-
-    $repo = '';
-    $tag = '';
-
-    // 从 aide.eu.org 页面代码里提取 GitHub 发布链接，例如：
-    // https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha6
-    if (preg_match('#https?://github\.com/([^/"\s<>]+/[^/"\s<>]+)/releases/tag/([0-9][0-9A-Za-z._-]*)#i', $html, $m)) {
-        $repo = $m[1];
-        $tag = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
-    }
-
-    // 兼容页面里的 GitHub 下载链接：
-    // https://github.com/AndroidIDE-CN/AIDE-Plus/releases/download/2.3.5.8-alpha6/xxx.apk
-    if ($tag === '' && preg_match('#https?://github\.com/([^/"\s<>]+/[^/"\s<>]+)/releases/download/([0-9][0-9A-Za-z._-]*)/#i', $html, $m)) {
-        $repo = $m[1];
-        $tag = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
-    }
-
-    // 页面里只有仓库链接时，再向 GitHub 取 latest release
-    if ($tag === '' && $repo !== '') {
-        $repo = '';
-    }
-    if ($repo === '' && preg_match('#https?://github\.com/([^/"\s<>]+/[^/"\s<>]+)/releases#i', $html, $m)) {
-        $repo = $m[1];
-    }
-    if ($tag === '' && $repo !== '') {
-        $api = 'https://api.github.com/repos/' . $repo . '/releases/latest';
-        $json = stats_http_get($api);
-        if ($json !== '') {
-            $data = json_decode($json, true);
-            if (is_array($data) && !empty($data['tag_name'])) {
-                $tag = (string)$data['tag_name'];
-            }
+    $repo = isset($config['github_repo']) ? trim($config['github_repo']) : 'AndroidIDE-CN/AIDE-Plus';
+    $repo = trim($repo, '/');
+    // 直接访问 GitHub 源站，不经过 aide.eu.org，避免域名回环
+    $url = 'https://api.github.com/repos/' . $repo . '/releases/latest';
+    $json = stats_http_get($url);
+    if ($json !== '') {
+        $data = json_decode($json, true);
+        if (is_array($data) && !empty($data['tag_name'])) {
+            $tag = trim((string)$data['tag_name']);
+            if (preg_match('/^[0-9][0-9A-Za-z._-]*$/', $tag)) return $tag;
         }
     }
-
-    if ($tag !== '' && preg_match('/^[0-9][0-9A-Za-z._-]*$/', $tag)) {
-        return $tag;
-    }
-
-    // 最后才兼容页面直接显示的版本文字
-    if (preg_match('/版本\s*<b>\s*([0-9][0-9A-Za-z._-]*)\s*<\/b>/u', $html, $m)) {
+    // API 限流时的 GitHub 源站备用
+    $atom = stats_http_get('https://github.com/' . $repo . '/releases.atom');
+    if ($atom !== '' && preg_match('/releases\/tag\/([0-9][0-9A-Za-z._-]*)/i', $atom, $m)) {
         return trim($m[1]);
     }
     return '';
