@@ -142,3 +142,64 @@ manager.init();
 - `admin_token` 只用于 `dashboard.php` / `stats_json.php`；
 - `index.php` 是公开查看页；
 - 不要把真实 `app_key_b64` 和 `admin_token` 提交到公开仓库。
+
+## English
+
+### Overview
+Encrypted device statistics backend for AIDE+, using PHP and SQLite. It supports device count, daily active users, concurrent launches, total launches, version changes, custom events, and trend data.
+
+### Configuration
+Before deployment, replace the placeholders in `config.php`:
+```php
+'app_key_b64' => 'REPLACE_WITH_32_BYTE_BASE64_KEY',
+'admin_token' => 'REPLACE_WITH_ADMIN_TOKEN',
+```
+Generate a key:
+```bash
+openssl rand -base64 32
+```
+Use the same `APP_KEY_B64` in `java/cn/myfz/tols/DeviceStatsClient.java`.
+
+### Deployment
+1. Upload the PHP files and create a writable `data/` directory.
+2. Ensure PHP has `pdo_sqlite` and `openssl`.
+3. Open `/index.php` for the public statistics page, or `/dashboard.php?token=...` for the admin page.
+4. The Android client must use HTTPS endpoint `/totals` and the same encryption key.
+
+### API
+The client sends AES-256-CBC encrypted form data:
+```text
+v=1&iv=...&data=...&mac=...
+```
+Supported events: `start`, `heartbeat`, `stats`, `stop`, `custom`. Batch uploads use an `events` array.
+
+## 日本語
+
+### 概要
+PHP と SQLite を使用した AIDE+ 向けの暗号化統計バックエンドです。デバイス数、日次アクティブ、同時起動、累計起動、バージョン変更、カスタムイベント、推移データに対応します。
+
+### 設定
+デプロイ前に `config.php` のプレースホルダーを置き換えてください：
+```php
+'app_key_b64' => 'REPLACE_WITH_32_BYTE_BASE64_KEY',
+'admin_token' => 'REPLACE_WITH_ADMIN_TOKEN',
+```
+キーの生成：
+```bash
+openssl rand -base64 32
+```
+同じキーを `java/cn/myfz/tols/DeviceStatsClient.java` の `APP_KEY_B64` に設定します。
+
+### デプロイ
+1. PHP ファイルをアップロードし、書き込み可能な `data/` を作成します。
+2. PHP の `pdo_sqlite` と `openssl` を有効にします。
+3. 公開統計ページは `/index.php`、管理ページは `/dashboard.php?token=...` です。
+4. Android クライアントは HTTPS の `/totals` と同一の暗号キーを使用します。
+
+### API
+クライアントは AES-256-CBC で暗号化したフォームデータを送信します：
+```text
+v=1&iv=...&data=...&mac=...
+```
+イベントは `start`、`heartbeat`、`stats`、`stop`、`custom` に対応し、`events` 配列による一括送信も可能です。
+
